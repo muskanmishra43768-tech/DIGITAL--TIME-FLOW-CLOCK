@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,7 +14,6 @@
 
 <div class="dashboard">
 
-    <!-- Sidebar -->
     <aside class="sidebar">
 
         <div class="logo">⏱ TimeFlow</div>
@@ -24,6 +24,7 @@
             <a href="stopwatch.html">⏱ Stopwatch</a>
             <a href="countdown.html">⌛ Countdown</a>
             <a href="alarm.html" class="active">🔔 Alarm</a>
+            <a href="settings.html">⚙️ Settings</a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -33,7 +34,6 @@
 
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content">
 
         <header class="topbar">
@@ -48,7 +48,6 @@
             <p>Choose your preferred time and stay on schedule.</p>
         </section>
 
-        <!-- Alarm Box -->
         <section class="countdown-container">
 
             <div class="timer-inputs">
@@ -78,18 +77,14 @@
             </div>
 
             <div class="countdown-buttons">
-
                 <button id="setAlarm">🔔 Set Alarm</button>
-
                 <button id="stopAlarm">⏹ Stop Alarm</button>
-
             </div>
 
             <p id="alarmMessage">No alarm ringing.</p>
 
         </section>
 
-        <!-- Active Alarms -->
         <section class="countdown-container">
 
             <h2>Active Alarms ⏰</h2>
@@ -108,7 +103,9 @@
 
 </div>
 
+<script src="theme.js"></script>
 <script src="alarm.js"></script>
 
 </body>
 </html>
+```

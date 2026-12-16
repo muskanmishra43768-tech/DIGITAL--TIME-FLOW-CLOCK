@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TimeFlow - Settings</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="settings.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="logo">⏱ TimeFlow</div>
+
+        <nav>
+            <a href="index.html">🏠 Dashboard</a>
+            <a href="world-clock.html">🌍 World Clock</a>
+            <a href="stopwatch.html">⏱ Stopwatch</a>
+            <a href="countdown.html">⌛ Countdown</a>
+            <a href="alarm.html">🔔 Alarm</a>
+            <a href="settings.html" class="active">⚙️ Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Made with ❤️</p>
+            <small>TimeFlow v1.0</small>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="settings-heading">
+            <h1>⚙️ Settings</h1>
+            <p>Customize your TimeFlow experience</p>
+        </header>
+
+        <!-- Time Settings -->
+        <section class="settings-card">
+
+            <h2>🕒 Time Preferences</h2>
+
+            <label for="timeFormat">Time Format</label>
+
+            <select id="timeFormat">
+                <option value="12">12 Hours (AM/PM)</option>
+                <option value="24">24 Hours</option>
+            </select>
+
+            <label for="timezone">Time Zone</label>
+
+            <select id="timezone">
+                <option value="Asia/Kolkata">India</option>
+                <option value="Europe/London">United Kingdom</option>
+                <option value="America/New_York">USA - New York</option>
+                <option value="America/Los_Angeles">USA - Los Angeles</option>
+            </select>
+
+        </section>
+
+        <!-- Date Settings -->
+        <section class="settings-card">
+
+            <h2>📅 Date Preferences</h2>
+
+            <label for="dateFormat">Date Format</label>
+
+            <select id="dateFormat">
+                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+            </select>
+
+        </section>
+
+        <!-- Theme Settings -->
+        <section class="settings-card">
+
+            <h2>🎨 Appearance</h2>
+
+            <label for="theme">Choose Theme</label>
+
+            <select id="theme">
+                <option value="dark">🌙 Dark Theme</option>
+                <option value="light">☀️ Light Theme</option>
+            </select>
+
+            <div id="colorSection">
+
+                <label for="lightColor">Choose Light Theme Color</label>
+
+                <select id="lightColor">
+                    <option value="pink">🌸 Pink</option>
+                    <option value="peach">🍑 Peach</option>
+                    <option value="mint">🌿 Mint</option>
+                    <option value="lavender">💜 Lavender</option>
+                </select>
+
+            </div>
+
+        </section>
+
+        <!-- Buttons -->
+        <div class="settings-buttons">
+
+            <button id="saveSettings">💾 Save Settings</button>
+
+            <button id="resetSettings">Reset Settings</button>
+
+        </div>
+
+        <p id="message"></p>
+
+        <footer>
+            © 2026 TimeFlow | All Rights Reserved ❤️
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="settings.js"></script>
+
+</body>
+</html>

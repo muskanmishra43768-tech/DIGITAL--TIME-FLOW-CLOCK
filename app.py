@@ -133,7 +133,29 @@ def delete_alarm(alarm_id):
     return jsonify({
         "message": "Alarm deleted successfully!"
     })
+# Mark alarm as triggered
+@app.route("/api/alarms/<int:alarm_id>/trigger", methods=["PUT"])
+def trigger_alarm(alarm_id):
 
+    conn = get_db()
+
+    cursor = conn.execute(
+        "UPDATE alarms SET triggered = 1 WHERE id = ?",
+        (alarm_id,)
+    )
+
+    conn.commit()
+    updated = cursor.rowcount
+    conn.close()
+
+    if updated == 0:
+        return jsonify({
+            "error": "Alarm not found"
+        }), 404
+
+    return jsonify({
+        "message": "Alarm marked as completed!"
+    })
 
 # Initialize database
 init_db()

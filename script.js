@@ -1,35 +1,93 @@
+function getSettings() {
+    const defaults = {
+        timeFormat: "12",
+        timezone: "Asia/Kolkata",
+        dateFormat: "DD/MM/YYYY",
+        theme: "dark",
+        lightColor: "pink"
+    };
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("timeflowSettings")
+        );
+
+        return { ...defaults, ...(saved || {}) };
+    } catch (error) {
+        return defaults;
+    }
+}
+
 function updateClock() {
+    const settings = getSettings();
+    const now = new Date();
 
-    let now = new Date();
+    const formattedTime = new Intl.DateTimeFormat("en-US", {
+        timeZone: settings.timezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: settings.timeFormat === "12"
+    }).format(now);
 
-    let hours = now.getHours();
-    let minutes = now.getMinutes();
-    let seconds = now.getSeconds();
+    const timeElement = document.getElementById("time");
+    const ampmElement = document.getElementById("ampm");
 
-    let ampm = hours >= 12 ? "PM" : "AM";
+    if (timeElement) {
+        timeElement.textContent = formattedTime.replace(/\s?(AM|PM)/i, "");
+    }
 
-    hours = hours % 12 || 12;
+    if (ampmElement) {
+        ampmElement.textContent =
+            settings.timeFormat === "12"
+                ? (formattedTime.match(/AM|PM/i) || [""])[0]
+                : "";
+    }
 
-    hours = String(hours).padStart(2, '0');
-    minutes = String(minutes).padStart(2, '0');
-    seconds = String(seconds).padStart(2, '0');
+    const dayElement = document.getElementById("day");
 
-    document.getElementById("time").innerHTML =
-        `${hours}:${minutes}:${seconds}`;
+    if (dayElement) {
+        dayElement.textContent = new Intl.DateTimeFormat("en-US", {
+            timeZone: settings.timezone,
+            weekday: "long"
+        }).format(now);
+    }
 
-    document.getElementById("ampm").innerHTML = ampm;
+    const partsArray = new Intl.DateTimeFormat("en-GB", {
+        timeZone: settings.timezone,
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+    }).formatToParts(now);
 
-    document.getElementById("day").innerHTML =
-        now.toLocaleDateString('en-US', { weekday: 'long' });
+    const parts = {};
 
-    document.getElementById("date").innerHTML =
-        now.toLocaleDateString('en-US', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        });
+    partsArray.forEach(function (part) {
+        parts[part.type] = part.value;
+    });
 
-    let hour = now.getHours();
+    let formattedDate;
+
+    if (settings.dateFormat === "MM/DD/YYYY") {
+        formattedDate = `${parts.month}/${parts.day}/${parts.year}`;
+    } else if (settings.dateFormat === "YYYY-MM-DD") {
+        formattedDate = `${parts.year}-${parts.month}-${parts.day}`;
+    } else {
+        formattedDate = `${parts.day}/${parts.month}/${parts.year}`;
+    }
+
+    const dateElement = document.getElementById("date");
+
+    if (dateElement) {
+        dateElement.textContent = formattedDate;
+    }
+
+    const hour = Number(new Intl.DateTimeFormat("en-US", {
+        timeZone: settings.timezone,
+        hour: "2-digit",
+        hourCycle: "h23"
+    }).format(now));
+
     let greeting = "Good Evening 🌙";
 
     if (hour >= 5 && hour < 12) {
@@ -38,9 +96,32 @@ function updateClock() {
         greeting = "Good Afternoon 🌸";
     }
 
-    document.getElementById("greeting").innerHTML = greeting;
+    const greetingElement = document.getElementById("greeting");
+
+    if (greetingElement) {
+        greetingElement.textContent = greeting;
+    }
 }
 
+function applySavedTheme() {
+    const settings = getSettings();
+
+    document.body.classList.toggle(
+        "light-theme",
+        settings.theme === "light"
+    );
+
+    document.body.dataset.color = settings.lightColor;
+}
+
+applySavedTheme();
 updateClock();
 
 setInterval(updateClock, 1000);
+
+window.addEventListener("storage", function (event) {
+    if (event.key === "timeflowSettings") {
+        applySavedTheme();
+        updateClock();
+    }
+});

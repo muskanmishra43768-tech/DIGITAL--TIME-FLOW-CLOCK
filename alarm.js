@@ -36,7 +36,10 @@ periodInput.addEventListener("change", updateAlarmDisplay);
 async function loadAlarms() {
     try {
         const response = await fetch("/api/alarms");
-        if (!response.ok) throw new Error("Unable to load alarms");
+
+        if (!response.ok) {
+            throw new Error("Unable to load alarms");
+        }
 
         const data = await response.json();
 
@@ -56,7 +59,26 @@ async function loadAlarms() {
 }
 
 
-// Set Alarm and save in database
+// Mark alarm completed in database
+async function markAlarmTriggered(alarm) {
+    try {
+        const response = await fetch(
+            `/api/alarms/${alarm.id}/trigger`,
+            { method: "PUT" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not update alarm status");
+        }
+
+    } catch (error) {
+        console.error(error);
+        alarmMessage.textContent = "Alarm rang, but status could not be saved.";
+    }
+}
+
+
+// Set Alarm
 setAlarmButton.addEventListener("click", async function () {
 
     let hours = Number(hoursInput.value);
@@ -119,7 +141,7 @@ setAlarmButton.addEventListener("click", async function () {
 });
 
 
-// Display Active Alarms
+// Display Alarms
 function showAlarms() {
 
     alarmList.innerHTML = "";
@@ -135,6 +157,7 @@ function showAlarms() {
         alarmItem.className = "alarm-item";
 
         let timeText = document.createElement("span");
+
         timeText.textContent = alarm.label +
             (alarm.triggered ? " - Completed" : " - Active");
 
@@ -170,11 +193,11 @@ function showAlarms() {
 
 
 // Check alarm time
-alarmInterval = setInterval(function () {
+alarmInterval = setInterval(async function () {
 
     let now = new Date();
 
-    alarms.forEach(function (alarm) {
+    for (const alarm of alarms) {
 
         if (!alarm.triggered && now >= alarm.time) {
 
@@ -183,10 +206,13 @@ alarmInterval = setInterval(function () {
             alarmMessage.textContent =
                 "⏰ Wake Up! Your Alarm is Ringing!";
 
-            playAlarmSound();
             showAlarms();
+
+            playAlarmSound();
+
+            await markAlarmTriggered(alarm);
         }
-    });
+    }
 
 }, 500);
 
@@ -196,18 +222,21 @@ function playAlarmSound() {
 
     if (ringingAlarm) return;
 
-    ringingAlarm = true;
-
     const AudioClass =
         window.AudioContext || window.webkitAudioContext;
 
-    if (!AudioClass) return;
+    if (!AudioClass) {
+        alarmMessage.textContent = "Audio is not supported by this browser.";
+        return;
+    }
+
+    ringingAlarm = true;
 
     audioContext = new AudioClass();
 
     function beep() {
 
-        if (!ringingAlarm) return;
+        if (!ringingAlarm || !audioContext) return;
 
         let oscillator = audioContext.createOscillator();
         let gain = audioContext.createGain();
@@ -228,14 +257,15 @@ function playAlarmSound() {
 
 
 // Stop alarm
-stopAlarmButton.addEventListener("click", function () {
+stopAlarmButton.addEventListener("click", async function () {
 
     ringingAlarm = false;
 
     clearInterval(alarmSoundInterval);
+    alarmSoundInterval = null;
 
     if (audioContext) {
-        audioContext.close();
+        await audioContext.close();
         audioContext = null;
     }
 
